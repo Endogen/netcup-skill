@@ -39,6 +39,17 @@ class ModeTest(unittest.TestCase):
             launch.assert_not_called()
         self.assertFalse(self.file.exists())
 
+    def test_guest_installation_never_becomes_a_controller(self):
+        marker = self.machine.parent / "local-only"
+        marker.touch()
+        with patch.object(host, "LOCAL_ONLY", marker, create=True), patch("subprocess.run") as launch:
+            self.assertNotEqual(host.main(["--mode"]), 0)
+            self.assertNotEqual(host.main(["42", "hostname"]), 0)
+            launch.assert_not_called()
+            self.bind()
+            self.assertEqual(host.main(["--mode"]), 0)
+            self.assertEqual(json.loads(self.out.getvalue())["mode"], "local")
+
     def test_binding_repeat_safe_and_private(self):
         self.bind()
         record = self.file.read_text()

@@ -30,7 +30,7 @@ A provider state of `RUNNING` alone says nothing about readiness. For an outage 
 
 ## Snapshots from the workstation
 
-Use the snapshot listing for inventory. The deprecated server detail field `snapshotCount` mirrors the export count and can disagree with the actual list.
+Use the snapshot listing for inventory. The deprecated server detail field `snapshotCount` mirrors the export count and can disagree with the actual list. For a handoff to a local agent, give the verified server ID, snapshot name, UTC creation time and task outcome. The local agent should verify all four before proceeding with dependent changes.
 
 - Inspect existing names, free space and live state first. Check for an existing snapshot with the requested name and timestamp before creating or retrying. An online snapshot may be inconsistent for a running database. Use the application's backup or quiescing procedure when needed. A snapshot on this server is not an independent backup.
 - The pinned `snapshot check` omits the required body. For an online snapshot, run the preflight below. Require a successful response and an empty array before continuing. Use a unique, simple name such as `pre-update-20261228T120000Z` with the actual UTC time.

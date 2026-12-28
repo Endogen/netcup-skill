@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 LOCAL_FILE = Path.home() / ".config/netcup-skill/local.json"
+LOCAL_ONLY = Path(__file__).resolve().with_name("local-only")
 MACHINE_ID = Path("/etc/machine-id")
 
 
@@ -58,6 +59,8 @@ def local_target():
     try:
         LOCAL_FILE.parent.stat()
     except FileNotFoundError:
+        if LOCAL_ONLY.exists():
+            raise ValueError("this guest requires a local enrollment for the current account")
         return None
     record = json.loads(LOCAL_FILE.read_text())
     number = server_id(record["id"])
