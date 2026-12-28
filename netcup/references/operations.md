@@ -31,11 +31,13 @@ ncscp snapshot list "$id"
 ncscp api POST "/api/v1/servers/$id/snapshots:dryrun" --data '{"onlineSnapshot":true}'
 ```
 
-Once authorized, run `ncscp snapshot create "$id" "$name"`. The CLI waits for a task by default. Check `ncscp snapshot list "$id"` again for the intended name and creation time before touching the guest. If preflight fails, explain the reason. Do not silently stop the machine or skip a required snapshot.
+Once authorized, run `ncscp snapshot create "$id" "$name"`. The CLI waits for a task by default. Check `ncscp snapshot list "$id"` again for the intended name and creation time before changing the guest. If preflight fails, explain the reason. Do not silently stop the machine or skip a required snapshot.
 
 For offline snapshots, verify `SHUTOFF`, inspect `ncscp api GET "/api/v1/servers/$id/disks"` and select the requested disk. Send `{"onlineSnapshot":false,"diskName":"DISK"}` to the same dry run. For creation use `ncscp api POST "/api/v1/servers/$id/snapshots" --data @request.json --wait` with the same fields plus `name`. Construct JSON with a serializer in a private temporary directory.
 
-For an update or deployment, record current versions and health, apply the requested change using the guest's own package manager or deployment procedure, validate configuration, then reload only affected services. Compare post-change versions and availability. On failure, stop before additional risky steps and assess recovery. Reverting a snapshot can destroy newer writes. Require clear authorization for that specific restore and verify the source disk, snapshot and server before proceeding.
+Record current versions and health before an update or deployment. Preview package changes and check for automatic service restarts, especially when downtime is excluded. Proceed only within the agreed scope. Validate configuration, reload only affected services as needed, and verify both the running version and availability. A configuration reload may leave the old executable running.
+
+On failure, stop before additional risky steps and assess recovery. Reverting a snapshot can destroy newer writes. Require clear authorization for that specific restore and verify the source disk, snapshot and server before proceeding.
 
 ## Power and reconnects
 

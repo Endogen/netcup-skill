@@ -69,7 +69,8 @@ class HostTest(unittest.TestCase):
         self.assertEqual(ssh[-2], "netcup-42")
         self.assertEqual(shlex.split(ssh[-1]), ["sudo", "-n", "--", *command])
         for arg in ("-T", "-a", "-x", "BatchMode=yes", "StrictHostKeyChecking=yes",
-                    "ClearAllForwardings=yes", "ControlPath=none", "Hostname=192.0.2.5"):
+                    "VerifyHostKeyDNS=no", "ClearAllForwardings=yes", "ControlPath=none",
+                    "Hostname=192.0.2.5"):
             self.assertIn(arg, ssh)
 
     def test_custom_ssh_alias_with_assigned_ipv6(self):
@@ -85,6 +86,13 @@ class HostTest(unittest.TestCase):
             with self.subTest(value=value):
                 self.ip = value
                 self.assertNotEqual(host.main(["42", "id"]), 0)
+        self.assertEqual(self.commands, [])
+
+    def test_missing_ssh_alias_reports_how_to_connect(self):
+        self.ip = "netcup-42"
+        self.assertNotEqual(host.main(["42", "id"]), 0)
+        self.assertIn("HostName", self.err.getvalue())
+        self.assertIn("--host", self.err.getvalue())
         self.assertEqual(self.commands, [])
 
     def test_wrong_server_even_with_same_ip(self):

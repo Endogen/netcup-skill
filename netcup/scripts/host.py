@@ -46,8 +46,11 @@ def checked_ip(args, ssh):
     if server["id"] != args.id or server.get("rescueSystemActive"):
         raise ValueError("unexpected server ID or rescue system active")
     settings = output([*ssh, "-G", args.host])
-    value = next((line[9:] for line in settings.splitlines() if line.startswith("hostname ")), "")
-    ip = ipaddress.ip_address(value)
+    value = next((line.split(" ", 1)[1] for line in settings.splitlines() if line.startswith("hostname ")), "")
+    try:
+        ip = ipaddress.ip_address(value)
+    except ValueError as error:
+        raise ValueError(f"set HostName to the assigned IP for {args.host} or use --host ALIAS") from error
     if not address_matches(ip, server):
         raise ValueError("SSH address does not match this server's assigned addresses")
     return ip
@@ -55,7 +58,7 @@ def checked_ip(args, ssh):
 
 def run(args):
     ssh = ["ssh", "-T", "-a", "-x", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
-           "-o", "StrictHostKeyChecking=yes", "-o", "ClearAllForwardings=yes",
+           "-o", "StrictHostKeyChecking=yes", "-o", "VerifyHostKeyDNS=no", "-o", "ClearAllForwardings=yes",
            "-o", "ControlPath=none", "-o", "UpdateHostKeys=no", "-o", "PermitLocalCommand=no"]
     if args.config:
         ssh.extend(["-F", args.config])
