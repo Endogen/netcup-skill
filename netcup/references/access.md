@@ -2,7 +2,13 @@
 
 ## Runtime
 
-Use the whole `netcup/` folder. An [Agent Skills](https://agentskills.io/specification) client can discover it in its skills directory. Other shell agents can read `SKILL.md` directly and resolve paths relative to it. The agent needs permission to run local commands, reach Netcup and connect to the target. An isolated runner needs its own authorized access. A chat-only client cannot execute this skill.
+Use the whole `netcup/` folder. An [Agent Skills](https://agentskills.io/specification) client can discover it in its skills directory. The agent needs permission to run local commands, reach Netcup and connect to the target. An isolated runner needs its own authorized access. A chat-only client cannot execute this skill.
+
+| Runtime | Where to put the folder |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) and [OpenCode](https://opencode.ai/docs/skills/) | `~/.agents/skills/netcup/` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/netcup/` or a symlink there to the shared folder |
+| Another shell agent | Use its skills directory or point it to the full path of `SKILL.md`. Resolve relative paths from that file's directory. |
 
 The requirements file pins [netcup-scp](https://github.com/fbnlrz/netcup-scp) to a Git commit. Use a supported Python 3 interpreter (3.8 minimum), Git, and OpenSSH for guest operations. Check `ncscp --help` and `ssh -V`. If missing, install the pinned CLI from this folder into a dedicated environment. On a machine with pipx and a POSIX shell use
 
