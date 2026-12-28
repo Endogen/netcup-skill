@@ -1,0 +1,4 @@
+interface:
+  display_name: "Netcup"
+  short_description: "Administer Netcup servers through SCP and SSH"
+  default_prompt: "Use $netcup to check my server in the control panel and over SSH."
