@@ -1,0 +1,2 @@
+-r ../netcup/requirements.txt
+asyncssh==2.25.0

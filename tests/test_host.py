@@ -2,11 +2,13 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import runpy
 import shlex
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -23,6 +25,10 @@ class OutputTest(unittest.TestCase):
 
 class HostTest(unittest.TestCase):
     def setUp(self):
+        # Cover the imported module and the CLI entry point loaded via runpy.
+        home = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, {"HOME": home}))
+        self.enterContext(patch.object(host, "LOCAL_FILE", Path(home) / "mock" / "local.json"))
         self.server = {
             "id": 42,
             "ipv4Addresses": [{"ip": "192.0.2.4"}, {"ip": "192.0.2.5"}],
